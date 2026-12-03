@@ -1,4 +1,9 @@
+import logging
+
 import requests
+
+
+logger = logging.getLogger(__name__) 
 
 
 class GateController:
@@ -10,18 +15,16 @@ class GateController:
     def open_gate(self, plate):
 
         try:
-            response = requests.post(
-                f"http://{self.esp_ip}/open_gate",
-                timeout=2
-            )
+            logger.debug("Sending a HTTP request")
+            response = requests.post(f"http://{self.esp_ip}/open_gate",timeout=2)
 
             if response.status_code == 200:
-                print("BRAMA OTWARTA dla:", plate)
+                logger.info("Gate opening request successful")
                 return True
             else:
-                print("ESP odpowiedzialo bledem:", response.status_code)
+                logger.error("ESP response with error: %d",response.status_code)
                 return False
 
         except requests.exceptions.RequestException as e:
-            print("BLAD POLACZENIA Z ESP:", e)
+            logger.error("Connection error to esp: %s",e)
             return False

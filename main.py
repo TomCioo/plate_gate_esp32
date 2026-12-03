@@ -1,3 +1,5 @@
+import logging
+
 import cv2 as cv
 
 import config
@@ -7,7 +9,6 @@ from detector.plate_detector import PlateDetector
 from frame_utils import crop_plate, draw_plate_overlay, is_valid_plate_size
 from gate.fake_gate import FakeGate
 from gate.gate_controller import GateController
-import logging
 from logging_config import setup_logging
 from ocr.plate_reader import PlateOCR
 from ocr.ocr_voting import OcrVoting
@@ -20,13 +21,14 @@ logger = logging.getLogger(__name__)
   
 def main():
     setup_logging()
+    logger.info("STARTING THE PROGRAM")
+    logger.info("VIDEO SOURCE: %s",config.VIDEO_SOURCE)
     cap = cv.VideoCapture(config.VIDEO_SOURCE)
-    logger.debug("poczatek")
     try:
         if not cap.isOpened():
-            print("Nie mozna otworzyc zrodla video")
+            logger.error("Cannot open video source: %s",config.VIDEO_SOURCE)
             return
-        logger.info("informacja")
+
         decision = DecisionManager(open_cooldown=config.OPEN_COOLDOWN,retry_cooldown=config.RETRY_COOLDOWN,whitelist=load_whitelist())
         detector = PlateDetector(model_path=config.MODEL_PATH,detection_confidence=config.DETECTION_CONFIDENCE)
         tracker = PlateTracker(max_age=config.TRACKER_MAX_AGE,min_hits=config.TRACKER_MIN_HITS,iou_threshold=config.TRACKER_IOU_THRESHOLD)
@@ -38,6 +40,8 @@ def main():
             gate = FakeGate(config.FAKE_GATE_SUCCESS)
         else:
             gate = GateController(config.ESP_IP)
+
+        logger.info("Is gate fake: %s",config.USE_FAKE_GATE)
 
         while True: 
             success,frame = cap.read()
@@ -60,7 +64,7 @@ def main():
     
                     plate_crop = crop_plate(bbox,config.PLATE_CROP_PADDING,frame)
                     if readable_frames % config.OCR_INTERVAL_FRAMES == 0:
-                        print(f"[OCR] ID: {track_id} | Odczyt nr: {readable_frames // config.OCR_INTERVAL_FRAMES}")
+                        logger.debug("[OCR] ID: %d | Odczyt nr: %d ",track_id, readable_frames // config.OCR_INTERVAL_FRAMES)
                         text = ocr.read(plate_crop)
                         ocr_voting.add_reading(track_id,text)
 
@@ -68,14 +72,11 @@ def main():
 
                 if has_valid_plate_size:
                     if decision.try_open_gate(track_id, confirmed_plate):
-                        print(f"[GATE ATTEMPT] ID: {track_id} | Plate: {confirmed_plate}")
+                        logger.info("[GATE ATTEMPT] ID: %d | Plate: %s", track_id,confirmed_plate)
                         is_opened = gate.open_gate(confirmed_plate)
                         decision.report_attempt(track_id, is_opened)
 
-                        print(f"[GATE RESULT] ID: {track_id} | Success: {is_opened}")
-
-                        if not is_opened:
-                            print("Failed to open")
+                        logger.info("[GATE RESULT] ID: %d | Success: %s",track_id,is_opened)
 
                 draw_plate_overlay(confirmed_plate,frame,bbox,track_id)
 
@@ -90,6 +91,7 @@ def main():
             if cv.waitKey(1) & 0xFF == ord('q'):
                 break
     finally:
+        logger.info("EXITING PROGRAM")
         cap.release()
         cv.destroyAllWindows()
 
