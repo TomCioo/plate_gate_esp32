@@ -6,3 +6,4 @@ __pycache__/
 .env
 helpery/
 set_roi.py
+logs/

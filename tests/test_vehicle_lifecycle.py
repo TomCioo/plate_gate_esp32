@@ -6,7 +6,7 @@ from tracker.vehicle_lifecycle import VehicleLifecycle
 def test_car_seen_in_every_frame():
     lifecycle = VehicleLifecycle(max_missing_frames=3)
     track_id = 1
-    for i in range(1,11):
+    for _ in range(1,11):
         lifecycle.mark_seen_vehicle(track_id)
         expired_ids = lifecycle.frame_end()
         assert expired_ids == []

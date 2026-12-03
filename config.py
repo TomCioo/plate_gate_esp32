@@ -1,3 +1,5 @@
+from pathlib import Path
+
 # ŹRÓDŁO WIDEO
 VIDEO_SOURCE = "data/test_videos/test3.mp4"  # później RTSP
 
@@ -10,7 +12,8 @@ USE_FAKE_GATE = True
 FAKE_GATE_SUCCESS = True
 
 # LOGI
-LOG_FILE = "logs/system.log"
+LOG_FILE = Path("logs/system.log")
+LOG_LEVEL = "DEBUG"
 
 # ROI (x1, y1, x2, y2) – na razie cały obraz
 ROI = None

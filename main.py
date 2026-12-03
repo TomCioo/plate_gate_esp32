@@ -7,20 +7,26 @@ from detector.plate_detector import PlateDetector
 from frame_utils import crop_plate, draw_plate_overlay, is_valid_plate_size
 from gate.fake_gate import FakeGate
 from gate.gate_controller import GateController
+import logging
+from logging_config import setup_logging
 from ocr.plate_reader import PlateOCR
 from ocr.ocr_voting import OcrVoting
 from tracker.plate_tracker import PlateTracker
 from tracker.vehicle_lifecycle import VehicleLifecycle
 
 
+logger = logging.getLogger(__name__)
+
   
 def main():
+    setup_logging()
     cap = cv.VideoCapture(config.VIDEO_SOURCE)
+    logger.debug("poczatek")
     try:
         if not cap.isOpened():
             print("Nie mozna otworzyc zrodla video")
             return
-
+        logger.info("informacja")
         decision = DecisionManager(open_cooldown=config.OPEN_COOLDOWN,retry_cooldown=config.RETRY_COOLDOWN,whitelist=load_whitelist())
         detector = PlateDetector(model_path=config.MODEL_PATH,detection_confidence=config.DETECTION_CONFIDENCE)
         tracker = PlateTracker(max_age=config.TRACKER_MAX_AGE,min_hits=config.TRACKER_MIN_HITS,iou_threshold=config.TRACKER_IOU_THRESHOLD)
