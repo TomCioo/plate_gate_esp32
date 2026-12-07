@@ -1,7 +1,11 @@
 import re
+import logging
 
 import cv2 as cv
 import easyocr
+
+
+logger = logging.getLogger(__name__)
 
 
 class PlateOCR:
@@ -50,14 +54,23 @@ class PlateOCR:
         best_result = None
         best_score = 0
 
-        for _,text,score in results:
+        for _, text, score in results:
+            logger.debug("Candidate: %s | Confidence: %.4f", text, score)
+
             text = text.upper()
             text = ''.join(filter(str.isalnum, text))
 
-            if score >= self.ocr_confidence and self.plate_regex(text):
-                if score > best_score:
-                    best_score = score
-                    best_result = text
+            if score < self.ocr_confidence:
+                logger.debug("Candidate rejected: %s | Low confidence: %.4f | Required: %.4f", text, score, self.ocr_confidence)
+                continue
+
+            if not self.plate_regex(text):
+                logger.debug("Candidate rejected: %s | Invalid format | Confidence: %.4f", text, score)
+                continue
+
+            if score > best_score:
+                best_score = score
+                best_result = text
 
         return best_result
 

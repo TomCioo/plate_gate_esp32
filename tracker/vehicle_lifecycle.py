@@ -1,3 +1,9 @@
+import logging
+
+
+logger = logging.getLogger(__name__)
+
+
 class VehicleLifecycle:
     def __init__(self,max_missing_frames):
         if max_missing_frames <= 0:
@@ -22,6 +28,7 @@ class VehicleLifecycle:
 
                 if self.vehicles_with_missing_frames[track_id] >= self.max_missing_frames:
                     expired_ids.append(track_id)
+                    logger.info("Track expired | ID: %d | Missing frames: %d", track_id,self.vehicles_with_missing_frames[track_id])
                     del self.vehicles_with_missing_frames[track_id]
                     self.id_frame_counter.pop(track_id, None)
 

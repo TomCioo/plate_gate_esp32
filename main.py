@@ -64,8 +64,8 @@ def main():
     
                     plate_crop = crop_plate(bbox,config.PLATE_CROP_PADDING,frame)
                     if readable_frames % config.OCR_INTERVAL_FRAMES == 0:
-                        logger.debug("[OCR] ID: %d | Odczyt nr: %d ",track_id, readable_frames // config.OCR_INTERVAL_FRAMES)
                         text = ocr.read(plate_crop)
+                        logger.debug("[OCR] ID: %d | Read nr: %d | Result: %s", track_id, readable_frames // config.OCR_INTERVAL_FRAMES, text)
                         ocr_voting.add_reading(track_id,text)
 
                 confirmed_plate = ocr_voting.get_confirmed_plate(track_id)

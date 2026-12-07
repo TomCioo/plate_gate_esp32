@@ -1,4 +1,8 @@
 from collections import defaultdict,Counter, deque
+import logging
+
+
+logger = logging.getLogger(__name__)
 
 
 class OcrVoting:
@@ -19,6 +23,7 @@ class OcrVoting:
         self.ocr_voting_min_ratio = ocr_voting_min_ratio
         self.ocr_history_size = ocr_history_size
         self.history = defaultdict(lambda: deque(maxlen=ocr_history_size))
+        self.logged_track_id = set()
 
     def add_reading(self,track_id,plate_text):
         if not plate_text:
@@ -35,10 +40,15 @@ class OcrVoting:
         required_votes = self.ocr_voting_min_ratio * total_readings
         most_common_plate,most_common_votes = plate_counter.most_common(1)[0]
 
-        if most_common_votes >= required_votes:
+        if most_common_votes >= required_votes:  
+            if track_id not in self.logged_track_id:
+                logger.info("Plate Confirmed | ID: %d | Plate %s", track_id,most_common_plate)
+                self.logged_track_id.add(track_id)
+
             return most_common_plate
         else:
             return None
 
     def forget_track(self,track_id):
         self.history.pop(track_id,None)
+        self.logged_track_id.discard(track_id)
