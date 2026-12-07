@@ -23,7 +23,7 @@ def main():
     setup_logging()
     logger.info("STARTING THE PROGRAM")
     logger.info("VIDEO SOURCE: %s",config.VIDEO_SOURCE)
-    cap = cv.VideoCapture(config.VIDEO_SOURCE)
+    cap = cv.VideoCapture(str(config.VIDEO_SOURCE))
     try:
         if not cap.isOpened():
             logger.error("Cannot open video source: %s",config.VIDEO_SOURCE)
@@ -75,8 +75,6 @@ def main():
                         logger.info("[GATE ATTEMPT] ID: %d | Plate: %s", track_id,confirmed_plate)
                         is_opened = gate.open_gate(confirmed_plate)
                         decision.report_attempt(track_id, is_opened)
-
-                        logger.info("[GATE RESULT] ID: %d | Success: %s",track_id,is_opened)
 
                 draw_plate_overlay(confirmed_plate,frame,bbox,track_id)
 

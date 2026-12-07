@@ -1,19 +1,22 @@
 from pathlib import Path
+import os
+
+# LOGI
+BASE_DIR = Path(__file__).resolve().parent
+LOG_FILE = BASE_DIR / "logs" / "system.log"
+LOG_LEVEL = "DEBUG"
+CONSOLE_LOG_LEVEL = "INFO"
 
 # ŹRÓDŁO WIDEO
-VIDEO_SOURCE = "data/test_videos/test3.mp4"  # później RTSP
+VIDEO_SOURCE =  BASE_DIR / "data" / "test_videos" / "test3.mp4"  # później RTSP
 
 # MODEL
-MODEL_PATH = "models/license_plate_detector.pt"
+MODEL_PATH = BASE_DIR / "models" / "license_plate_detector.pt"
 
 # ESP
 ESP_IP = "192.168.1.34"
 USE_FAKE_GATE = True
 FAKE_GATE_SUCCESS = True
-
-# LOGI
-LOG_FILE = Path("logs/system.log")
-LOG_LEVEL = "DEBUG"
 
 # ROI (x1, y1, x2, y2) – na razie cały obraz
 ROI = None
