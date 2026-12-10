@@ -34,8 +34,9 @@ OCR_USE_GPU = True
 OCR_VOTING_MIN_RATIO = 0.6
 
 # DECISION MANAGER
-OPEN_COOLDOWN = 10
+OPEN_COOLDOWN = 15 # gdyz brama otwiera sie dlugo
 RETRY_COOLDOWN = 1.0
+PLATE_COOLDOWN = 50.0 #chroni przed nowym albo odrodzonym ID w ciągu 50 s,
 
 # PLATE TRACKER
 TRACKER_MAX_AGE = 10
@@ -49,4 +50,4 @@ PLATE_CROP_PADDING = 10
 OCR_INTERVAL_FRAMES = 5
 DISPLAY_WIDTH = 1280
 DISPLAY_HEIGHT = 720
-MAX_MISSING_FRAMES = 13 #TRACKER_MAX_AGE + TRACKER_MIN_HITS - 1 = 12. to ma byc > niz 12
+MAX_MISSING_FRAMES = 13 #13 chroni przed zwykłą przerwą w detekcjach, ale nie przed migotaniem.

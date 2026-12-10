@@ -25,6 +25,6 @@ def setup_logging():
         handlers=[console_handler, file_handler]
     )
 
-    logging.getLogger("urllib3").setLevel(logging.warning)
-    logging.getLogger("easyocr").setLevel(logging.warning)
-    logging.getLogger("ultralytics").setLevel(logging.warning)
+    logging.getLogger("urllib3").setLevel(logging.WARNING)
+    logging.getLogger("easyocr").setLevel(logging.WARNING)
+    logging.getLogger("ultralytics").setLevel(logging.WARNING)
