@@ -1,6 +1,7 @@
 import logging
 
 import cv2 as cv
+from fast_plate_ocr import LicensePlateRecognizer
 
 import config
 from database.database import load_whitelist
@@ -29,10 +30,11 @@ def main():
             logger.error("Cannot open video source: %s",config.VIDEO_SOURCE)
             return
 
+        recognizer = LicensePlateRecognizer(config.OCR_MODEL,device="cpu")
         decision = DecisionManager(open_cooldown=config.OPEN_COOLDOWN,retry_cooldown=config.RETRY_COOLDOWN,plate_cooldown=config.PLATE_COOLDOWN,whitelist=load_whitelist())
         detector = PlateDetector(model_path=config.MODEL_PATH,detection_confidence=config.DETECTION_CONFIDENCE)
         tracker = PlateTracker(max_age=config.TRACKER_MAX_AGE,min_hits=config.TRACKER_MIN_HITS,iou_threshold=config.TRACKER_IOU_THRESHOLD)
-        ocr = PlateOCR(ocr_use_gpu=config.OCR_USE_GPU,ocr_confidence=config.OCR_CONFIDENCE)
+        ocr = PlateOCR(ocr_confidence=config.OCR_CONFIDENCE,recognizer=recognizer)
         ocr_voting = OcrVoting(ocr_voting_min_ratio=config.OCR_VOTING_MIN_RATIO,ocr_voting_min_reads=config.OCR_VOTING_MIN_READS,ocr_history_size=config.OCR_HISTORY_SIZE)
         lifecycle = VehicleLifecycle(config.MAX_MISSING_FRAMES)
 

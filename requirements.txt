@@ -2,7 +2,7 @@ ultralytics
 torch
 torchvision
 opencv-python
-easyocr
+fast-plate-ocr[onnx]
 requests
 numpy
 filterpy

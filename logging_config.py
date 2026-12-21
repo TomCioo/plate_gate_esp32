@@ -26,5 +26,4 @@ def setup_logging():
     )
 
     logging.getLogger("urllib3").setLevel(logging.WARNING)
-    logging.getLogger("easyocr").setLevel(logging.WARNING)
     logging.getLogger("ultralytics").setLevel(logging.WARNING)
