@@ -33,6 +33,10 @@ class PlateOCR:
         if result.plate == "":
             return None
 
+        if not any(char.isdigit() for char in result.plate):
+            logger.debug("Candidate rejected: %s | No digits", result.plate)
+            return None
+
         confidence = min(result.char_probs[:len(result.plate)])
 
         if confidence < self.ocr_confidence:
